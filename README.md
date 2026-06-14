@@ -1,16 +1,17 @@
-# Mini Projeto IoT - Monitoramento de Temperatura de Vacinas
+# Mini Projeto IoT - Monitoramento de Temperatura para Armazenamento de Vacinas
 
 ## Descrição
 
-Sistema de monitoramento de temperatura para armazenamento de vacinas utilizando:
+Este projeto consiste em um sistema de monitoramento de temperatura para ambientes de armazenamento de vacinas utilizando conceitos de Internet das Coisas (IoT).
 
-- Node.js
-- Express
-- MongoDB
-- React Native (Expo)
-- WebSocket
+O sistema recebe leituras de temperatura enviadas por dispositivos sensores, armazena os dados em um banco de dados MongoDB utilizando o padrão Bucket e disponibiliza as informações em um dashboard desenvolvido com React Native. A atualização dos dados ocorre em tempo real por meio de WebSocket.
 
-O sistema recebe leituras de temperatura enviadas por sensores IoT, armazena os dados em MongoDB utilizando o padrão Bucket e atualiza o dashboard em tempo real através de WebSocket.
+## Objetivos
+
+* Monitorar a temperatura de geladeiras utilizadas para armazenamento de vacinas.
+* Armazenar leituras históricas de forma eficiente.
+* Permitir visualização das informações em tempo real.
+* Aplicar conceitos de IoT, bancos de dados NoSQL e comunicação em tempo real.
 
 ---
 
@@ -18,16 +19,16 @@ O sistema recebe leituras de temperatura enviadas por sensores IoT, armazena os 
 
 ### Backend
 
-- Node.js
-- Express
-- MongoDB
-- ws (WebSocket)
+* Node.js
+* Express
+* MongoDB
+* WebSocket (ws)
 
 ### Frontend
 
-- React Native
-- Expo
-- TypeScript
+* React Native
+* Expo SDK 54
+* TypeScript
 
 ---
 
@@ -37,66 +38,98 @@ O sistema recebe leituras de temperatura enviadas por sensores IoT, armazena os 
 mini_projeto_iot/
 ├── backend/
 │   ├── server.js
-│   ├── package.json
+│   └── package.json
 │
 ├── frontend/
 │   ├── src/
+│   ├── assets/
 │   ├── package.json
+│   └── app.json
 │
 └── README.md
 ```
 
 ---
 
-## Instalação
+## Arquitetura do Sistema
+
+```text
+Sensor IoT
+     │
+     ▼
+POST /api/telemetria
+     │
+     ▼
+MongoDB
+     │
+     ▼
+WebSocket
+     │
+     ▼
+Dashboard React Native
+```
+
+O sensor envia periodicamente leituras de temperatura para a API. Os dados são armazenados no MongoDB e, sempre que uma nova leitura é recebida, o servidor notifica os clientes conectados via WebSocket para atualização automática da interface.
+
+---
+
+## Instalação e Execução
 
 ### Backend
 
-Entrar na pasta:
+Acesse a pasta do backend:
 
 ```bash
 cd backend
 ```
 
-Instalar dependências:
+Instale as dependências:
 
 ```bash
 npm install
 ```
 
-Executar:
+Execute o servidor:
 
 ```bash
-npm start
+node server.js
 ```
+
+O servidor será iniciado na porta 3000.
 
 ---
 
 ### Frontend
 
-Entrar na pasta:
+Acesse a pasta do frontend:
 
 ```bash
 cd frontend
 ```
 
-Instalar dependências:
+Instale as dependências:
 
 ```bash
 npm install
 ```
 
-Executar:
+Inicie o projeto Expo:
 
 ```bash
-npm start
+npx expo start
 ```
+
+Após iniciar o Expo, utilize o aplicativo Expo Go para acessar o projeto através do QR Code gerado.
 
 ---
 
 ## Banco de Dados
 
-Foi utilizado MongoDB para armazenamento dos dados.
+### Banco
+
+```text
+smart_city_health
+```
 
 ### Coleção
 
@@ -122,20 +155,20 @@ historico_vacinas
 
 ---
 
-## Padrão Bucket
+## Utilização do Padrão Bucket
 
-Os dados não são armazenados em um documento para cada leitura realizada.
+O sistema utiliza o padrão Bucket para armazenamento dos dados.
 
-As leituras são agrupadas por:
+Em vez de criar um documento para cada leitura recebida, múltiplas leituras são agrupadas em um único documento com base em:
 
-- Geladeira
-- Hora
+* Identificador da geladeira;
+* Hora da leitura.
 
-Esse padrão reduz a quantidade de documentos armazenados e melhora a eficiência das consultas realizadas pelo sistema.
+Essa abordagem reduz a quantidade de documentos armazenados, melhora o desempenho das consultas e otimiza o uso do banco de dados.
 
 ---
 
-## Endpoints
+## Endpoints da API
 
 ### Registrar Telemetria
 
@@ -143,7 +176,7 @@ Esse padrão reduz a quantidade de documentos armazenados e melhora a eficiênci
 POST /api/telemetria
 ```
 
-#### Exemplo de Requisição
+#### Corpo da Requisição
 
 ```json
 {
@@ -152,40 +185,49 @@ POST /api/telemetria
 }
 ```
 
+#### Resposta
+
+```json
+{
+  "status": "Sucesso",
+  "mensagem": "Dado persistido no Bucket."
+}
+```
+
 ---
 
 ### Consultar Histórico
 
 ```http
+GET /api/historico/{geladeira_id}
+```
+
+#### Exemplo
+
+```http
 GET /api/historico/posto_centro_01
 ```
 
-Retorna os últimos buckets armazenados para a geladeira informada.
+Retorna os últimos registros armazenados para a geladeira informada.
 
 ---
 
 ## Atualização em Tempo Real
 
-O sistema utiliza WebSocket para notificar o frontend sempre que uma nova leitura de temperatura é recebida.
+O sistema utiliza WebSocket para comunicação em tempo real entre o servidor e o dashboard.
 
-### Fluxo de Funcionamento
+Sempre que uma nova leitura é registrada:
 
-```text
-Sensor
-   ↓
-POST /api/telemetria
-   ↓
-MongoDB
-   ↓
-WebSocket
-   ↓
-Frontend
-```
+1. O dado é armazenado no MongoDB.
+2. O servidor envia uma notificação via WebSocket.
+3. O frontend realiza uma nova consulta à API.
+4. Os dados são atualizados automaticamente na interface.
 
-Dessa forma, os dados são atualizados automaticamente sem necessidade de atualizar a página manualmente.
+Dessa forma, não é necessário atualizar a página manualmente para visualizar novas leituras.
 
 ---
 
 ## Autor
 
-William dos Reis
+**William dos Reis**
+**Ciência da Computação - Quinto Semestre**
