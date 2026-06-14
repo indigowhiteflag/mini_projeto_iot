@@ -55,6 +55,8 @@ app.post('/api/telemetria', async (req, res) => {
   timestamp: agora
 });
 
+console.log('Enviando WS para', wss.clients.size, 'clientes');
+
 wss.clients.forEach((client) => {
   if (client.readyState === WebSocket.OPEN) {
     client.send(payload);
@@ -82,8 +84,8 @@ app.get('/api/historico/:geladeira_id', async (req, res) => {
     }
 });
 
-const server = app.listen(3000, () =>
-  console.log('API IoT rodando em http://localhost:3000')
+const server = app.listen(3000, '0.0.0.0', () =>
+  console.log('API IoT rodando na porta 3000')
 );
 
 const wss = new WebSocket.Server({ server });
